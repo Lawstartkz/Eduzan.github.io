@@ -18,6 +18,6 @@ export default async function Home() {
       <aside className="hero-card"><div className="eyebrow">ОБУЧЕНИЕ В ОДНОМ МЕСТЕ</div><div className="big">3 языка</div><p className="sub">Қазақша · Русский · English</p><hr style={{border:0,borderTop:"1px solid #e4e9f0",margin:"20px 0"}}/><strong>Ваш учебный маршрут</strong><p className="sub">Курсы, уроки, практические задания и личный прогресс — в едином кабинете.</p></aside></section>
       <section className="section"><h2>Начните с направления</h2><p className="sub">Пилотная подборка курсов EduZan Academy.</p><div className="grid">{courses.map(c=><article className="course" key={c.id}><span className="pill">{c.level}</span><h3>{c.translations[0]?.title ?? c.slug}</h3><p>{c.translations[0]?.summary ?? ""}</p><div className="meta">{c.duration ?? "В своём темпе"} · {c._count.modules} модуль(я)</div><Link className="btn secondary" href={`/courses/${c.slug}`}>Подробнее</Link></article>)}</div></section>
     </main>
-    <footer className="footer"><div className="shell">EduZan Academy — образовательное направление проекта EduZan. Сертификаты платформы подтверждают прохождение авторских курсов и не являются государственными дипломами.</div></footer>
+    <footer className="footer"><div className="shell">EduZan Academy — образовательное направление проекта EduZan. </div></footer>
   </>;
 }

@@ -44,10 +44,10 @@ async function main() {
   for (const item of courses) {
     await prisma.course.upsert({
       where: { slug: item.slug },
-      update: {},
+      update: { status: "DRAFT" },
       create: {
         slug: item.slug,
-        status: "PUBLISHED",
+        status: "DRAFT",
         level: item.level,
         duration: item.duration,
         translations: { create: item.translations },
@@ -71,7 +71,7 @@ async function main() {
     if (course) {
       const existingTest = await prisma.courseTest.findFirst({ where: { courseId: course.id, title: "Итоговый тест" } });
       if (!existingTest) {
-        await prisma.courseTest.create({ data: { courseId: course.id, title: "Итоговый тест", passingScore: 80, isPublished: true, questions: { create: [
+        await prisma.courseTest.create({ data: { courseId: course.id, title: "Итоговый тест", passingScore: 80, isPublished: false, questions: { create: [
           { position: 1, prompt: "Какова основная цель изучения юридической терминологии?", options: { create: [{ position: 1, label: "Точно понимать и использовать правовые понятия", isCorrect: true }, { position: 2, label: "Заменить изучение законодательства", isCorrect: false }, { position: 3, label: "Избегать чтения юридических текстов", isCorrect: false }] } },
           { position: 2, prompt: "Что следует сделать при встрече с незнакомым правовым термином?", options: { create: [{ position: 1, label: "Угадать значение по звучанию", isCorrect: false }, { position: 2, label: "Проверить значение по надёжному источнику и контексту", isCorrect: true }, { position: 3, label: "Игнорировать термин", isCorrect: false }] } },
           { position: 3, prompt: "Что важно при работе с юридическим текстом?", options: { create: [{ position: 1, label: "Учитывать контекст и точность формулировок", isCorrect: true }, { position: 2, label: "Ориентироваться только на длину текста", isCorrect: false }, { position: 3, label: "Заменять термины бытовыми словами без проверки", isCorrect: false }] } }
