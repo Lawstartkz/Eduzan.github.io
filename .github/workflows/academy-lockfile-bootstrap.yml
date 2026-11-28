@@ -1,0 +1,111 @@
+name: EduZan Academy Lockfile Bootstrap
+
+# Единственный workflow на push тестовой ветки: он создаёт lock-файл,
+# выполняет полный CI и сохраняет lock-файл только после успеха.
+on:
+  push:
+    branches:
+      - test/academy-lockfile
+    paths:
+      - 'academy/**'
+      - 'scripts/audit-prisma-migration.py'
+      - '.github/workflows/academy-lockfile-bootstrap.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: academy-lockfile-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  generate-lockfile-verify-and-save:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: eduzan_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d eduzan_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: academy
+    env:
+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/eduzan_ci?schema=public
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: ci-only-placeholder-secret-not-for-production
+    steps:
+      - name: Checkout test branch
+        uses: actions/checkout@v4
+        with:
+          ref: test/academy-lockfile
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check npm registry connectivity
+        run: npm ping --registry=https://registry.npmjs.org/
+
+      - name: Generate lockfile from committed package.json
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Verify generated lockfile
+        run: test -s package-lock.json
+
+      - name: Install exactly from generated lockfile
+        run: npm ci --no-audit --no-fund
+
+      - name: Confirm PostgreSQL availability
+        run: pg_isready --host 127.0.0.1 --port 5432 --username ci --dbname eduzan_ci
+
+      - name: Validate Prisma schema
+        run: npx prisma validate
+
+      - name: Static schema-to-SQL audit
+        working-directory: .
+        run: python3 scripts/audit-prisma-migration.py
+
+      - name: Apply migrations to clean PostgreSQL database
+        run: npx prisma migrate deploy
+
+      - name: Verify migration status after first deploy
+        run: npx prisma migrate status
+
+      - name: Verify migration deploy is idempotent
+        run: npx prisma migrate deploy
+
+      - name: Verify migration status after second deploy
+        run: npx prisma migrate status
+
+      - name: Compare actual PostgreSQL schema with Prisma data model
+        run: npm run db:check:database-schema
+
+      - name: Build Academy
+        run: npm run build
+
+      # Сохраняем lock-файл только после успешного прохождения всех проверок.
+      - name: Commit verified lockfile to test branch
+        working-directory: .
+        run: |
+          test -s academy/package-lock.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add academy/package-lock.json
+          if git diff --cached --quiet; then
+            echo "No lockfile changes to commit."
+          else
+            git commit -m "ci(academy): add verified npm lockfile"
+            git push origin HEAD:test/academy-lockfile
+          fi

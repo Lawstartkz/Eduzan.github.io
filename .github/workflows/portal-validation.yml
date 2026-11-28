@@ -1,0 +1,37 @@
+name: Validate EduZan Portal
+
+on:
+  push:
+    branches: ["test/academy-lockfile"]
+    paths:
+      - "portal/**"
+      - "scripts/**"
+      - ".github/workflows/**"
+  pull_request:
+    branches: ["main", "develop"]
+    paths:
+      - "portal/**"
+      - "scripts/**"
+      - ".github/workflows/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Prepare Pages preview
+        run: bash scripts/prepare-pages.sh
+      - name: Validate artifact boundary
+        run: bash scripts/check-pages-artifact.sh
+      - name: Validate Portal links
+        run: python3 scripts/check_portal.py
+      - name: Upload non-deployed preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: eduzan-portal-preview
+          path: dist/portal/
+          if-no-files-found: error
