@@ -1,0 +1,73 @@
+# Состав артефакта GitHub Pages EduZan
+
+Сформировано после выполнения `scripts/prepare-pages.sh`; проверено `scripts/check-pages-artifact.sh`.
+
+- Всего файлов: **61**
+- HTML-страниц: **18**
+- `_archive/`: исключён; архив остаётся в исходном Git-репозитории.
+- `academy/`: исключён.
+- `.github/`, `docs/`, `scripts/`, `node_modules/`, `.env*`, SQL и Markdown: исключены.
+
+## Точный список файлов
+
+- `.nojekyll`
+- `catalog.html`
+- `data/qa.json`
+- `english-resources.html`
+- `favicon.svg`
+- `index.html`
+- `international.html`
+- `kazakhstan.html`
+- `kz/EduZan_universities_kk_verified.csv`
+- `kz/EduZan_universities_kk_verified.xlsx`
+- `kz/index.html`
+- `kz/kz-catalog.html`
+- `kz/kz-english-resources.html`
+- `kz/kz-international.html`
+- `kz/kz-kazakhstan.html`
+- `kz/kz-languages.html`
+- `kz/kz-law-in-europe.html`
+- `kz/kz-lawstart-catalog-kk.js`
+- `kz/kz-lawstart-quiz-kk.js`
+- `kz/kz-legal-english.html`
+- `kz/kz-scholarships.html`
+- `kz/universities_kk_names.json`
+- `languages.html`
+- `law-in-europe.html`
+- `lawstart-catalog.js`
+- `lawstart-img-catalog-01.jpg`
+- `lawstart-img-home-01.jpg`
+- `lawstart-img-home-02.jpg`
+- `lawstart-img-home-03.jpg`
+- `lawstart-img-international-01.jpg`
+- `lawstart-img-international-02.jpg`
+- `lawstart-img-international-03.jpg`
+- `lawstart-img-international-04.jpg`
+- `lawstart-img-international-05.jpg`
+- `lawstart-img-international-06.png`
+- `lawstart-img-kazakhstan-01.jpg`
+- `lawstart-img-kazakhstan-02.jpg`
+- `lawstart-img-legal-english-01.jpg`
+- `lawstart-img-legal-english-02.jpg`
+- `lawstart-img-legal-english-03.jpg`
+- `lawstart-img-legal-english-04.jpg`
+- `lawstart-img-legal-english-05.jpg`
+- `lawstart-img-legal-english-06.jpg`
+- `lawstart-img-legal-english-07.jpg`
+- `lawstart-img-legal-english-08.jpg`
+- `lawstart-img-legal-english-09.jpg`
+- `lawstart-img-legal-english-10.jpg`
+- `lawstart-img-legal-english-11.jpg`
+- `lawstart-img-legal-english-12.jpg`
+- `lawstart-img-legal-english-13.jpg`
+- `lawstart-international.js`
+- `lawstart-legal-english.js`
+- `lawstart-legal-kazakh.js`
+- `lawstart-nav.js`
+- `lawstart.css`
+- `legal-english.html`
+- `og.jpg`
+- `qa.json`
+- `robots.txt`
+- `scholarships.html`
+- `sitemap.xml`

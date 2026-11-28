@@ -1,0 +1,84 @@
+name: EduZan Academy CI
+
+on:
+  # На push тестовой ветки полный цикл выполняет bootstrap workflow.
+  # Здесь оставляем независимую проверку Pull Request и ручной запуск.
+  pull_request:
+    paths:
+      - 'academy/**'
+      - 'scripts/audit-prisma-migration.py'
+      - '.github/workflows/academy-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-migrate-and-build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: eduzan_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d eduzan_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: academy
+    env:
+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/eduzan_ci?schema=public
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: ci-only-placeholder-secret-not-for-production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Require generated lockfile
+        run: test -s academy/package-lock.json || { echo "package-lock.json is missing; run the Academy bootstrap workflow first." >&2; exit 1; }
+        working-directory: .
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: academy/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Confirm PostgreSQL availability
+        run: pg_isready --host 127.0.0.1 --port 5432 --username ci --dbname eduzan_ci
+
+      - name: Validate Prisma schema
+        run: npx prisma validate
+
+      - name: Static schema-to-SQL audit
+        working-directory: .
+        run: python3 scripts/audit-prisma-migration.py
+
+      - name: Apply migrations to clean PostgreSQL database
+        run: npx prisma migrate deploy
+
+      - name: Verify migration status after first deploy
+        run: npx prisma migrate status
+
+      - name: Verify migration deploy is idempotent
+        run: npx prisma migrate deploy
+
+      - name: Verify migration status after second deploy
+        run: npx prisma migrate status
+
+      - name: Compare actual PostgreSQL schema with Prisma data model
+        run: npm run db:check:database-schema
+
+      - name: Build Academy
+        run: npm run build

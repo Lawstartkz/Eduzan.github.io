@@ -1,0 +1,11 @@
+"use client";
+import { useState } from "react";
+
+type Question = { id: string; prompt: string; options: { id: string; label: string }[] };
+export default function TestForm({ testId, questions }: { testId: string; questions: Question[] }) {
+  const [answers, setAnswers] = useState<Record<string,string>>({});
+  const [result, setResult] = useState<{score:number;passed:boolean;passingScore:number;emailSent:boolean;message:string}|null>(null);
+  const [error, setError] = useState(""); const [busy,setBusy]=useState(false);
+  async function submit(e: React.FormEvent) { e.preventDefault(); setError(""); setResult(null); if (Object.keys(answers).length !== questions.length) { setError("Ответьте на все вопросы перед отправкой."); return; } setBusy(true); try { const response=await fetch(`/api/tests/${testId}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({answers:Object.entries(answers).map(([questionId,optionId])=>({questionId,optionId}))})}); const data=await response.json(); if(!response.ok) throw new Error(data.error??"Не удалось отправить ответы."); setResult(data); } catch(err) { setError(err instanceof Error?err.message:"Ошибка отправки."); } finally { setBusy(false); } }
+  return <form onSubmit={submit} className="testform">{questions.map((q,i)=><fieldset className="course" key={q.id}><legend><strong>{i+1}. {q.prompt}</strong></legend>{q.options.map(o=><label className="answer" key={o.id}><input type="radio" name={q.id} value={o.id} checked={answers[q.id]===o.id} onChange={()=>setAnswers(a=>({...a,[q.id]:o.id}))}/>{o.label}</label>)}</fieldset>)}{error&&<p className="notice" role="alert">{error}</p>}<button className="btn" disabled={busy}>{busy?"Проверяем…":"Отправить ответы"}</button>{result&&<section className={result.passed?"result success":"result retry"} aria-live="polite"><h2>{result.passed?"Поздравляем!":"Попробуйте ещё раз"}</h2><p><strong>Результат: {result.score}%</strong> · Проходной балл: {result.passingScore}%</p><p>{result.message}</p>{result.passed?<p>{result.emailSent?"Уведомление отправлено на вашу электронную почту.":"Результат сохранён. Отправка письма пока недоступна — проверьте настройки почты."}</p>:<p>Ваш результат сохранён в истории обучения. Вы можете повторить тест.</p>}</section>}</form>;
+}
