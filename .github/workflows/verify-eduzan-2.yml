@@ -18,8 +18,6 @@ chmod +x scripts/unify-eduzan-2.sh
 uses: actions/setup-node@v4
 with:
 node-version: '20'
-cache: 'npm'
-cache-dependency-path: academy/package-lock.json
 ​- name: Install dependencies
 working-directory: academy
 run: npm install
