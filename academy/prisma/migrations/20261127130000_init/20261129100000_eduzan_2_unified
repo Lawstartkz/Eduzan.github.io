@@ -1,1 +1,166 @@
-
+-- EduZan 2.0 Unified Platform Migration
+-- Safe transition from legacy roles (TEACHER, EDITOR) to STUDENT/ADMIN/SUPERADMIN
+-- 1. Create new Enums
+CREATE TYPE "Locale" AS ENUM ('RU', 'KK', 'EN');
+CREATE TYPE "TermDomain" AS ENUM ('LEGAL_ENGLISH', 'LEGAL_KAZAKH', 'GENERAL_DICTIONARY');
+CREATE TYPE "VerificationStatus" AS ENUM ('VERIFIED', 'PENDING_REVIEW', 'DISPUTED');
+CREATE TYPE "ResourceCategory" AS ENUM (
+'KZ_LEGISLATION',
+'INTERNATIONAL_LAW',
+'COURTS_DATABASES',
+'INTL_ORGANIZATIONS',
+'LEGAL_LIBRARIES',
+'PROFESSIONAL_RESOURCES',
+'EDUCATIONAL_MATERIALS',
+'SCHOLARSHIPS_MOBILITY'
+);
+CREATE TYPE "WritingDocumentType" AS ENUM (
+'MOTIVATION_LETTER',
+'STATEMENT_OF_PURPOSE',
+'PERSONAL_STATEMENT',
+'SCHOLARSHIP_ESSAY',
+'ACADEMIC_ESSAY',
+'RESEARCH_PROPOSAL',
+'UNIVERSITY_APPLICATION_ESSAY',
+'CV',
+'COVER_LETTER'
+);
+-- 2. Safely migrate UserRole enum (map TEACHER/EDITOR -> STUDENT without data loss)
+ALTER TABLE "User" ALTER COLUMN "role" DROP DEFAULT;
+ALTER TABLE "User" ALTER COLUMN "role" TYPE TEXT USING "role"::TEXT;
+UPDATE "User" SET "role" = 'STUDENT' WHERE "role" IN ('TEACHER', 'EDITOR') OR "role" IS NULL;
+DROP TYPE IF EXISTS "UserRole";
+CREATE TYPE "UserRole" AS ENUM ('STUDENT', 'ADMIN', 'SUPERADMIN');
+ALTER TABLE "User" ALTER COLUMN "role" TYPE "UserRole" USING "role"::"UserRole";
+ALTER TABLE "User" ALTER COLUMN "role" SET DEFAULT 'STUDENT';
+-- 3. Extend User profile for unified account & RK data protection compliance
+ALTER TABLE "User"
+ADD COLUMN IF NOT EXISTS "fullName" TEXT,
+ADD COLUMN IF NOT EXISTS "preferredLocale" "Locale" NOT NULL DEFAULT 'RU',
+ADD COLUMN IF NOT EXISTS "emailVerified" TIMESTAMP(3),
+ADD COLUMN IF NOT EXISTS "verifyTokenHash" TEXT,
+ADD COLUMN IF NOT EXISTS "resetTokenHash" TEXT,
+ADD COLUMN IF NOT EXISTS "resetTokenExpires" TIMESTAMP(3);
+-- 4. OfficialSources & LegalTerm (Legal English + Legal Kazakh + Dictionaries)
+CREATE TABLE IF NOT EXISTS "OfficialSource" (
+"id" TEXT NOT NULL,
+"code" TEXT NOT NULL,
+"titleRu" TEXT NOT NULL,
+"titleKk" TEXT NOT NULL,
+"titleEn" TEXT NOT NULL,
+"url" TEXT NOT NULL,
+"publisher" TEXT NOT NULL,
+"jurisdiction" TEXT NOT NULL DEFAULT 'KZ',
+"isOfficial" BOOLEAN NOT NULL DEFAULT true,
+"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+CONSTRAINT "OfficialSource_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "OfficialSource_code_key" ON "OfficialSource"("code");
+CREATE TABLE IF NOT EXISTS "LegalTerm" (
+"id" TEXT NOT NULL,
+"slug" TEXT NOT NULL,
+"domain" "TermDomain" NOT NULL,
+"category" TEXT NOT NULL,
+"termEn" TEXT NOT NULL,
+"termRu" TEXT NOT NULL,
+"termKk" TEXT NOT NULL,
+"definitionEn" TEXT NOT NULL,
+"definitionRu" TEXT NOT NULL,
+"definitionKk" TEXT NOT NULL,
+"contextEn" TEXT,
+"contextRu" TEXT,
+"contextKk" TEXT,
+"jurisdiction" TEXT,
+"verificationStatus" "VerificationStatus" NOT NULL DEFAULT 'PENDING_REVIEW',
+"sourceId" TEXT,
+"sourceArticle" TEXT,
+"verifiedBy" TEXT,
+"verifiedAt" TIMESTAMP(3),
+"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+"updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+CONSTRAINT "LegalTerm_pkey" PRIMARY KEY ("id"),
+CONSTRAINT "LegalTerm_sourceId_fkey" FOREIGN KEY ("sourceId") REFERENCES "OfficialSource"("id") ON DELETE SET NULL ON UPDATE CASCADE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "LegalTerm_slug_key" ON "LegalTerm"("slug");
+CREATE INDEX IF NOT EXISTS "LegalTerm_domain_category_idx" ON "LegalTerm"("domain", "category");
+CREATE INDEX IF NOT EXISTS "LegalTerm_verificationStatus_idx" ON "LegalTerm"("verificationStatus");
+CREATE TABLE IF NOT EXISTS "TermBookmark" (
+"id" TEXT NOT NULL,
+"userId" TEXT NOT NULL,
+"termId" TEXT NOT NULL,
+"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+CONSTRAINT "TermBookmark_pkey" PRIMARY KEY ("id"),
+CONSTRAINT "TermBookmark_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+CONSTRAINT "TermBookmark_termId_fkey" FOREIGN KEY ("termId") REFERENCES "LegalTerm"("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "TermBookmark_userId_termId_key" ON "TermBookmark"("userId", "termId");
+-- 5. LegalResource catalog
+CREATE TABLE IF NOT EXISTS "LegalResource" (
+"id" TEXT NOT NULL,
+"category" "ResourceCategory" NOT NULL,
+"titleRu" TEXT NOT NULL,
+"titleKk" TEXT NOT NULL,
+"titleEn" TEXT NOT NULL,
+"descriptionRu" TEXT NOT NULL,
+"descriptionKk" TEXT NOT NULL,
+"descriptionEn" TEXT NOT NULL,
+"url" TEXT NOT NULL,
+"publisher" TEXT,
+"jurisdiction" TEXT,
+"isOfficial" BOOLEAN NOT NULL DEFAULT true,
+"isPublished" BOOLEAN NOT NULL DEFAULT true,
+"legacyPage" TEXT,
+"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+"updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+CONSTRAINT "LegalResource_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX IF NOT EXISTS "LegalResource_category_isPublished_idx" ON "LegalResource"("category", "isPublished");
+CREATE TABLE IF NOT EXISTS "ResourceBookmark" (
+"id" TEXT NOT NULL,
+"userId" TEXT NOT NULL,
+"resourceId" TEXT NOT NULL,
+"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+CONSTRAINT "ResourceBookmark_pkey" PRIMARY KEY ("id"),
+CONSTRAINT "ResourceBookmark_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+CONSTRAINT "ResourceBookmark_resourceId_fkey" FOREIGN KEY ("resourceId") REFERENCES "LegalResource"("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "ResourceBookmark_userId_resourceId_key" ON "ResourceBookmark"("userId", "resourceId");
+-- 6. Academic & Application Writing with version history
+CREATE TABLE IF NOT EXISTS "WritingDocument" (
+"id" TEXT NOT NULL,
+"userId" TEXT NOT NULL,
+"type" "WritingDocumentType" NOT NULL,
+"title" TEXT NOT NULL,
+"targetProgram" TEXT,
+"language" "Locale" NOT NULL DEFAULT 'EN',
+"content" TEXT NOT NULL,
+"wordCount" INTEGER NOT NULL DEFAULT 0,
+"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+"updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+CONSTRAINT "WritingDocument_pkey" PRIMARY KEY ("id"),
+CONSTRAINT "WritingDocument_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE INDEX IF NOT EXISTS "WritingDocument_userId_updatedAt_idx" ON "WritingDocument"("userId", "updatedAt");
+CREATE TABLE IF NOT EXISTS "WritingRevision" (
+"id" TEXT NOT NULL,
+"documentId" TEXT NOT NULL,
+"version" INTEGER NOT NULL,
+"content" TEXT NOT NULL,
+"changeNote" TEXT,
+"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+CONSTRAINT "WritingRevision_pkey" PRIMARY KEY ("id"),
+CONSTRAINT "WritingRevision_documentId_fkey" FOREIGN KEY ("documentId") REFERENCES "WritingDocument"("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "WritingRevision_documentId_version_key" ON "WritingRevision"("documentId", "version");
+-- 7. Security AuditLog
+CREATE TABLE IF NOT EXISTS "AuditLog" (
+"id" TEXT NOT NULL,
+"actorId" TEXT,
+"action" TEXT NOT NULL,
+"entity" TEXT NOT NULL,
+"entityId" TEXT,
+"metaJson" JSONB,
+"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+CONSTRAINT "AuditLog_pkey" PRIMARY KEY ("id"),
+CONSTRAINT "AuditLog_actorId_fkey" FOREIGN KEY ("actorId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE
+);
