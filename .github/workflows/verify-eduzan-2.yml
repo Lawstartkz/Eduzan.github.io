@@ -20,7 +20,7 @@ jobs:
           ls -la
           ls -la scripts || true
           if [ -f scripts/unify-eduzan-2.sh ]; then
-            sed -i 's/\r$//' scripts/unify-eduzan-2.sh
+            sed -i "s/\r$//" scripts/unify-eduzan-2.sh
             chmod +x scripts/unify-eduzan-2.sh
             bash -n scripts/unify-eduzan-2.sh
           fi
