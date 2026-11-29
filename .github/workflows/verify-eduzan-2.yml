@@ -14,27 +14,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Check repository and script
+      - name: Inspect scripts and syntax
         run: |
-          pwd
           ls -la
-          ls -la scripts || true
           if [ -f scripts/unify-eduzan-2.sh ]; then
             sed -i "s/\r$//" scripts/unify-eduzan-2.sh
             chmod +x scripts/unify-eduzan-2.sh
+            echo "--- bash -n check ---"
             bash -n scripts/unify-eduzan-2.sh
+            echo "--- head of unify-eduzan-2.sh ---"
+            head -n 40 scripts/unify-eduzan-2.sh
           fi
       - name: Run unify script if present
         if: hashFiles('scripts/unify-eduzan-2.sh') != ''
         run: |
-          ./scripts/unify-eduzan-2.sh
+          bash -x ./scripts/unify-eduzan-2.sh
       - name: Check and build academy if present
         if: hashFiles('academy/package.json') != ''
         working-directory: academy
         run: |
-          node -v
-          npm -v
-          ls -la
           npm ci || npm install
           npx prisma validate
           npx prisma generate
