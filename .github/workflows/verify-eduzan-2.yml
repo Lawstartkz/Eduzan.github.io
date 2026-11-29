@@ -8,28 +8,16 @@ workflow_dispatch:
 verify:
 runs-on: ubuntu-latest
 steps:
-- name: Checkout repository
-uses: actions/checkout@v4
-​- name: Setup Node.js 20
-uses: actions/setup-node@v4
+- uses: actions/checkout@v4
+- uses: actions/setup-node@v4
 with:
 node-version: "20"
-​- name: Run unification and build checks
-run: |
+- run: |
 if [ -f scripts/unify-eduzan-2.sh ]; then
 sed -i 's/\r$//' scripts/unify-eduzan-2.sh
 chmod +x scripts/unify-eduzan-2.sh
 ./scripts/unify-eduzan-2.sh
-else
-echo "scripts/unify-eduzan-2.sh not found in branch; skipping unification script."
 fi
-​if [ -f academy/package.json ]; then
-cd academy
-npm install
-npx prisma validate
-npx prisma generate
-npm run typecheck
-npm run build
-else
-echo "academy/package.json not found in branch; skipping academy checks."
+if [ -f academy/package.json ]; then
+cd academy && npm install && npx prisma validate && npx prisma generate && npm run typecheck && npm run build
 fi
