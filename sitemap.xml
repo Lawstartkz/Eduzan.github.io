@@ -1,12 +1,95 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://lawstartkz.github.io/Eduzan.github.io/</loc></url>
-  <url><loc>https://lawstartkz.github.io/Eduzan.github.io/kazakhstan.html</loc></url>
-  <url><loc>https://lawstartkz.github.io/Eduzan.github.io/catalog.html</loc></url>
-  <url><loc>https://lawstartkz.github.io/Eduzan.github.io/international.html</loc></url>
-  <url><loc>https://lawstartkz.github.io/Eduzan.github.io/languages.html</loc></url>
-  <url><loc>https://lawstartkz.github.io/Eduzan.github.io/legal-english.html</loc></url>
-  <url><loc>https://lawstartkz.github.io/Eduzan.github.io/english-resources.html</loc></url>
-  <url><loc>https://lawstartkz.github.io/Eduzan.github.io/law-in-europe.html</loc></url>
-  <url><loc>https://lawstartkz.github.io/Eduzan.github.io/scholarships.html</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/</loc>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/"/>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/index.html"/>
+</url>
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/kazakhstan.html</loc>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kazakhstan.html"/>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/kz-kazakhstan.html"/>
+</url>
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/catalog.html</loc>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/catalog.html"/>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/kz-catalog.html"/>
+</url>
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/international.html</loc>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/international.html"/>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/kz-international.html"/>
+</url>
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/languages.html</loc>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/languages.html"/>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/kz-languages.html"/>
+</url>
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/legal-english.html</loc>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/legal-english.html"/>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/kz-legal-english.html"/>
+</url>
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/english-resources.html</loc>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/english-resources.html"/>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/kz-english-resources.html"/>
+</url>
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/law-in-europe.html</loc>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/law-in-europe.html"/>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/kz-law-in-europe.html"/>
+</url>
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/scholarships.html</loc>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/scholarships.html"/>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/kz-scholarships.html"/>
+</url>
+<!-- Казахскоязычные страницы -->
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/kz/index.html</loc>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/index.html"/>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/"/>
+</url>
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/kz/kz-kazakhstan.html</loc>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/kz-kazakhstan.html"/>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kazakhstan.html"/>
+</url>
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/kz/kz-catalog.html</loc>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/kz-catalog.html"/>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/catalog.html"/>
+</url>
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/kz/kz-international.html</loc>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/kz-international.html"/>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/international.html"/>
+</url>
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/kz/kz-languages.html</loc>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/kz-languages.html"/>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/languages.html"/>
+</url>
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/kz/kz-legal-english.html</loc>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/kz-legal-english.html"/>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/legal-english.html"/>
+</url>
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/kz/kz-english-resources.html</loc>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/kz-english-resources.html"/>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/english-resources.html"/>
+</url>
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/kz/kz-law-in-europe.html</loc>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/kz-law-in-europe.html"/>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/law-in-europe.html"/>
+</url>
+<url>
+<loc>https://lawstartkz.github.io/Eduzan.github.io/kz/kz-scholarships.html</loc>
+<xhtml:link rel="alternate" hreflang="kk-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/kz/kz-scholarships.html"/>
+<xhtml:link rel="alternate" hreflang="ru-KZ" href="https://lawstartkz.github.io/Eduzan.github.io/scholarships.html"/>
+</url>
 </urlset>
