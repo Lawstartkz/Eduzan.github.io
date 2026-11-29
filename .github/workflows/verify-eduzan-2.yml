@@ -9,19 +9,14 @@ verify:
 runs-on: ubuntu-latest
 steps:
 - uses: actions/checkout@v4
-​- name: Unify Portal and Academy
-run: |
+- uses: actions/setup-node@v4
+with:
+node-version: "20"
+- run: |
 if [ -f scripts/unify-eduzan-2.sh ]; then
 chmod +x scripts/unify-eduzan-2.sh
 ./scripts/unify-eduzan-2.sh
-else
-echo "scripts/unify-eduzan-2.sh not yet in branch, skipping"
 fi
-​- uses: actions/setup-node@v4
-with:
-node-version: '20'
-​- name: Verify Academy if present
-run: |
 if [ -f academy/package.json ]; then
 cd academy
 npm install
@@ -29,6 +24,4 @@ npx prisma validate
 npx prisma generate
 npm run typecheck
 npm run build
-else
-echo "academy/package.json not yet in branch"
 fi
