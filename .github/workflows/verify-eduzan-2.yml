@@ -1,1 +1,41 @@
-
+name: Verify EduZan 2.0 Unified Build
+​on:
+push:
+branches:
+- eduzan-2-unified
+workflow_dispatch:
+​jobs:
+verify:
+runs-on: ubuntu-latest
+steps:
+- name: Checkout repository
+uses: actions/checkout@v4
+​- name: Run Portal & Academy unification script
+run: |
+chmod +x scripts/unify-eduzan-2.sh
+./scripts/unify-eduzan-2.sh
+​- name: Setup Node.js 20
+uses: actions/setup-node@v4
+with:
+node-version: '20'
+cache: 'npm'
+cache-dependency-path: academy/package-lock.json
+​- name: Install dependencies
+working-directory: academy
+run: npm install
+​- name: Validate and generate Prisma client
+working-directory: academy
+env:
+DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/eduzan_test?schema=public"
+run: |
+npx prisma validate
+npx prisma generate
+​- name: TypeScript typecheck & Next.js build
+working-directory: academy
+env:
+DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/eduzan_test?schema=public"
+NEXTAUTH_URL: "http://localhost:3000"
+NEXTAUTH_SECRET: "ci-verification-secret-key-at-least-32-chars"
+run: |
+npm run typecheck
+npm run build
