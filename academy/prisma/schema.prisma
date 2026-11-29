@@ -1,178 +1,296 @@
 generator client {
-  provider = "prisma-client-js"
+provider = "prisma-client-js"
 }
-
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+​datasource db {
+provider = "postgresql"
+url      = env("DATABASE_URL")
 }
-
-enum UserRole {
-  STUDENT
-  TEACHER
-  EDITOR
-  ADMIN
-  SUPERADMIN
+​enum UserRole {
+STUDENT
+ADMIN
+SUPERADMIN
 }
-
-enum CourseStatus {
-  DRAFT
-  PUBLISHED
-  ARCHIVED
+​enum Locale {
+RU
+KK
+EN
 }
-
-enum EnrollmentStatus {
-  ACTIVE
-  COMPLETED
-  CANCELLED
+​enum TermDomain {
+LEGAL_ENGLISH
+LEGAL_KAZAKH
+GENERAL_DICTIONARY
 }
-
-model User {
-  id            String       @id @default(cuid())
-  name          String?
-  email         String       @unique
-  passwordHash  String
-  preferredLang String       @default("ru")
-  role          UserRole     @default(STUDENT)
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
-  enrollments   Enrollment[]
-  progress      LessonProgress[]
-  testAttempts  TestAttempt[]
+​enum VerificationStatus {
+VERIFIED
+PENDING_REVIEW
+DISPUTED
 }
-
-model Course {
-  id           String       @id @default(cuid())
-  slug         String       @unique
-  status       CourseStatus @default(DRAFT)
-  level        String       @default("Beginner")
-  duration     String?
-  coverUrl     String?
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
-  translations CourseTranslation[]
-  modules      Module[]
-  enrollments  Enrollment[]
-  tests        CourseTest[]
+​enum ResourceCategory {
+KZ_LEGISLATION
+INTERNATIONAL_LAW
+COURTS_DATABASES
+INTL_ORGANIZATIONS
+LEGAL_LIBRARIES
+PROFESSIONAL_RESOURCES
+EDUCATIONAL_MATERIALS
+SCHOLARSHIPS_MOBILITY
 }
-
-model CourseTranslation {
-  id          String @id @default(cuid())
-  courseId    String
-  language    String
-  title       String
-  summary     String
-  description String?
-  course      Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  @@unique([courseId, language])
+​enum WritingDocumentType {
+MOTIVATION_LETTER
+STATEMENT_OF_PURPOSE
+PERSONAL_STATEMENT
+SCHOLARSHIP_ESSAY
+ACADEMIC_ESSAY
+RESEARCH_PROPOSAL
+UNIVERSITY_APPLICATION_ESSAY
+CV
+COVER_LETTER
 }
-
-model Module {
-  id        String   @id @default(cuid())
-  courseId  String
-  position  Int
-  title     String
-  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  lessons   Lesson[]
-  @@unique([courseId, position])
+​model User {
+id                String             @id @default(cuid())
+email             String             @unique
+passwordHash      String
+fullName          String?
+role              UserRole           @default(STUDENT)
+preferredLocale   Locale             @default(RU)
+emailVerified     DateTime?
+verifyTokenHash   String?
+resetTokenHash    String?
+resetTokenExpires DateTime?
+createdAt         DateTime           @default(now())
+updatedAt         DateTime           @updatedAt
+​enrollments       Enrollment[]
+lessonProgress    LessonProgress[]
+quizAttempts      QuizAttempt[]
+termBookmarks     TermBookmark[]
+resourceBookmarks ResourceBookmark[]
+writingDocuments  WritingDocument[]
+auditLogs         AuditLog[]
 }
-
-model Lesson {
-  id          String   @id @default(cuid())
-  moduleId    String
-  position    Int
-  title       String
-  content     String   @db.Text
-  durationMin Int      @default(10)
-  module      Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  progress    LessonProgress[]
-  @@unique([moduleId, position])
+​model Course {
+id            String       @id @default(cuid())
+slug          String       @unique
+section       String       @default("LEGAL_ENGLISH")
+level         String       @default("FOUNDATIONS")
+titleRu       String
+titleKk       String
+titleEn       String
+descriptionRu String       @db.Text
+descriptionKk String       @db.Text
+descriptionEn String       @db.Text
+isPublished   Boolean      @default(false)
+createdAt     DateTime     @default(now())
+updatedAt     DateTime     @updatedAt
+​modules       Module[]
+enrollments   Enrollment[]
 }
-
-model Enrollment {
-  id        String           @id @default(cuid())
-  userId    String
-  courseId  String
-  status    EnrollmentStatus @default(ACTIVE)
-  createdAt DateTime         @default(now())
-  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  course    Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  @@unique([userId, courseId])
+​model Module {
+id          String   @id @default(cuid())
+courseId    String
+orderIndex  Int      @default(1)
+titleRu     String
+titleKk     String
+titleEn     String
+createdAt   DateTime @default(now())
+updatedAt   DateTime @updatedAt
+​course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+lessons     Lesson[]
+​@@index([courseId, orderIndex])
 }
-
-model LessonProgress {
-  id          String   @id @default(cuid())
-  userId      String
-  lessonId    String
-  completedAt DateTime @default(now())
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  @@unique([userId, lessonId])
+​model Lesson {
+id          String           @id @default(cuid())
+moduleId    String
+orderIndex  Int              @default(1)
+titleRu     String
+titleKk     String
+titleEn     String
+contentRu   String           @db.Text
+contentKk   String           @db.Text
+contentEn   String           @db.Text
+practiceRu  String?          @db.Text
+practiceKk  String?          @db.Text
+practiceEn  String?          @db.Text
+createdAt   DateTime         @default(now())
+updatedAt   DateTime         @updatedAt
+​module      Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+progress    LessonProgress[]
+quizzes     Quiz[]
+​@@index([moduleId, orderIndex])
 }
-
-
-enum TestAttemptStatus {
-  PASSED
-  FAILED
+​model Enrollment {
+id          String   @id @default(cuid())
+userId      String
+courseId    String
+enrolledAt  DateTime @default(now())
+completedAt DateTime?
+​user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+​@@unique([userId, courseId])
 }
-
-model CourseTest {
-  id             String         @id @default(cuid())
-  courseId       String
-  title          String
-  passingScore   Int            @default(80)
-  isPublished    Boolean        @default(false)
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-  course         Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  questions      TestQuestion[]
-  attempts       TestAttempt[]
-  @@unique([courseId, title])
+​model LessonProgress {
+id          String   @id @default(cuid())
+userId      String
+lessonId    String
+completed   Boolean  @default(false)
+completedAt DateTime?
+​user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+​@@unique([userId, lessonId])
 }
-
-model TestQuestion {
-  id        String       @id @default(cuid())
-  testId    String
-  position  Int
-  prompt    String       @db.Text
-  test      CourseTest   @relation(fields: [testId], references: [id], onDelete: Cascade)
-  options   TestOption[]
-  responses TestResponse[]
-  @@unique([testId, position])
+​model Quiz {
+id           String         @id @default(cuid())
+lessonId     String?
+slug         String         @unique
+titleRu      String
+titleKk      String
+titleEn      String
+passingScore Int            @default(70)
+isPublished  Boolean        @default(true)
+createdAt    DateTime       @default(now())
+updatedAt    DateTime       @updatedAt
+​lesson       Lesson?        @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+questions    QuizQuestion[]
+attempts     QuizAttempt[]
 }
-
-model TestOption {
-  id         String       @id @default(cuid())
-  questionId String
-  position   Int
-  label      String       @db.Text
-  isCorrect  Boolean      @default(false)
-  question   TestQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  @@unique([questionId, position])
+​model QuizQuestion {
+id            String   @id @default(cuid())
+quizId        String
+orderIndex    Int      @default(1)
+promptRu      String   @db.Text
+promptKk      String   @db.Text
+promptEn      String   @db.Text
+optionsJson   Json
+correctIndex  Int
+explanationRu String?  @db.Text
+explanationKk String?  @db.Text
+explanationEn String?  @db.Text
+​quiz          Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+​@@index([quizId, orderIndex])
 }
-
-model TestAttempt {
-  id          String            @id @default(cuid())
-  userId      String
-  testId      String
-  score       Int
-  passed      Boolean
-  status      TestAttemptStatus
-  submittedAt DateTime          @default(now())
-  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  test        CourseTest        @relation(fields: [testId], references: [id], onDelete: Cascade)
-  responses   TestResponse[]
-  @@index([userId, submittedAt])
-  @@index([testId, submittedAt])
+​model QuizAttempt {
+id          String   @id @default(cuid())
+userId      String
+quizId      String
+score       Int
+maxScore    Int
+percentage  Int
+passed      Boolean
+answersJson Json
+createdAt   DateTime @default(now())
+​user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+quiz        Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+​@@index([userId, quizId])
 }
-
-model TestResponse {
-  id          String       @id @default(cuid())
-  attemptId   String
-  questionId  String
-  selectedId  String?
-  isCorrect   Boolean
-  attempt     TestAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
-  question    TestQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  @@unique([attemptId, questionId])
+​model OfficialSource {
+id           String      @id @default(cuid())
+code         String      @unique
+titleRu      String
+titleKk      String
+titleEn      String
+url          String
+publisher    String
+jurisdiction String      @default("KZ")
+isOfficial   Boolean     @default(true)
+createdAt    DateTime    @default(now())
+​terms        LegalTerm[]
+}
+​model LegalTerm {
+id                 String             @id @default(cuid())
+slug               String             @unique
+domain             TermDomain
+category           String
+termEn             String
+termRu             String
+termKk             String
+definitionEn       String             @db.Text
+definitionRu       String             @db.Text
+definitionKk       String             @db.Text
+contextEn          String?            @db.Text
+contextRu          String?            @db.Text
+contextKk          String?            @db.Text
+jurisdiction       String?
+verificationStatus VerificationStatus @default(PENDING_REVIEW)
+sourceId           String?
+sourceArticle      String?
+verifiedBy         String?
+verifiedAt         DateTime?
+createdAt          DateTime           @default(now())
+updatedAt          DateTime           @updatedAt
+​source             OfficialSource?    @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+bookmarks          TermBookmark[]
+​@@index([domain, category])
+@@index([verificationStatus])
+}
+​model TermBookmark {
+id        String    @id @default(cuid())
+userId    String
+termId    String
+createdAt DateTime  @default(now())
+​user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+term      LegalTerm @relation(fields: [termId], references: [id], onDelete: Cascade)
+​@@unique([userId, termId])
+}
+​model LegalResource {
+id            String             @id @default(cuid())
+category      ResourceCategory
+titleRu       String
+titleKk       String
+titleEn       String
+descriptionRu String             @db.Text
+descriptionKk String             @db.Text
+descriptionEn String             @db.Text
+url           String
+publisher     String?
+jurisdiction  String?
+isOfficial    Boolean            @default(true)
+isPublished   Boolean            @default(true)
+legacyPage    String?
+createdAt     DateTime           @default(now())
+updatedAt     DateTime           @updatedAt
+​bookmarks     ResourceBookmark[]
+​@@index([category, isPublished])
+}
+​model ResourceBookmark {
+id         String        @id @default(cuid())
+userId     String
+resourceId String
+createdAt  DateTime      @default(now())
+​user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+resource   LegalResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+​@@unique([userId, resourceId])
+}
+​model WritingDocument {
+id            String              @id @default(cuid())
+userId        String
+type          WritingDocumentType
+title         String
+targetProgram String?
+language      Locale              @default(EN)
+content       String              @db.Text
+wordCount     Int                 @default(0)
+createdAt     DateTime            @default(now())
+updatedAt     DateTime            @updatedAt
+​user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+revisions     WritingRevision[]
+​@@index([userId, updatedAt])
+}
+​model WritingRevision {
+id         String          @id @default(cuid())
+documentId String
+version    Int
+content    String          @db.Text
+changeNote String?
+createdAt  DateTime        @default(now())
+​document   WritingDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+​@@unique([documentId, version])
+}
+​model AuditLog {
+id        String   @id @default(cuid())
+actorId   String?
+action    String
+entity    String
+entityId  String?
+metaJson  Json?
+createdAt DateTime @default(now())
+​actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
 }
