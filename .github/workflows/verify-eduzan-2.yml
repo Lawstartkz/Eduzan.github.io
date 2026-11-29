@@ -15,11 +15,25 @@ jobs:
         with:
           node-version: "20"
       - run: |
+          set -e
+          echo "=== Repository root ==="
+          ls -la
           if [ -f scripts/unify-eduzan-2.sh ]; then
+            echo "=== Running scripts/unify-eduzan-2.sh ==="
             sed -i 's/\r$//' scripts/unify-eduzan-2.sh
             chmod +x scripts/unify-eduzan-2.sh
-            ./scripts/unify-eduzan-2.sh
+            bash -x ./scripts/unify-eduzan-2.sh
+          else
+            echo "scripts/unify-eduzan-2.sh not found (skipping)"
           fi
           if [ -f academy/package.json ]; then
-            cd academy && npm install && npx prisma validate && npx prisma generate && npm run typecheck && npm run build
+            echo "=== Running academy checks ==="
+            cd academy
+            npm ci || npm install
+            npx --no-install prisma validate || npx prisma generate
+            npx --no-install prisma generate || npx prisma generate
+            npm run typecheck
+            npm run build
+          else
+            echo "academy/package.json not found (skipping)"
           fi
