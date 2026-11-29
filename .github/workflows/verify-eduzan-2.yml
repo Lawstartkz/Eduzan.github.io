@@ -1,18 +1,21 @@
 name: Verify EduZan 2.0 Unified Build
-on:
+​on:
 push:
 branches:
 - eduzan-2-unified
 workflow_dispatch:
-jobs:
+​jobs:
 verify:
 runs-on: ubuntu-latest
 steps:
-- uses: actions/checkout@v4
-- uses: actions/setup-node@v4
+- name: Checkout repository
+uses: actions/checkout@v4
+​- name: Setup Node.js 20
+uses: actions/setup-node@v4
 with:
 node-version: "20"
-- run: |
+​- name: Run unification and build checks
+run: |
 if [ -f scripts/unify-eduzan-2.sh ]; then
 chmod +x scripts/unify-eduzan-2.sh
 ./scripts/unify-eduzan-2.sh
