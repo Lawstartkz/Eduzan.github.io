@@ -59,6 +59,7 @@ model User {
   email             String             @unique
   passwordHash      String
   name              String?
+  name              String?
   role              UserRole           @default(STUDENT)
   preferredLocale   Locale             @default(RU)
   emailVerified     DateTime?
