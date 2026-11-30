@@ -1,35 +1,33 @@
 name: Verify EduZan 2.0 Unified Build
-
-on:
-  push:
-    branches:
-      - eduzan-2-unified
-  workflow_dispatch:
-
-jobs:
-  verify:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - name: Run unify script
-        run: |
-          sed -i "s/\r$//" scripts/unify-eduzan-2.sh
-          chmod +x scripts/unify-eduzan-2.sh
-          ./scripts/unify-eduzan-2.sh
-      - name: Install academy dependencies
-        working-directory: academy
-        run: npm ci || npm install
-      - name: Prisma validate and generate
-        working-directory: academy
-        run: |
-          npx prisma validate
-          npx prisma generate
-      - name: TypeScript check
-        working-directory: academy
-        run: npm run typecheck
-      - name: Next.js build
-        working-directory: academy
-        run: npm run build
+​on:
+push:
+branches:
+- eduzan-2-unified
+workflow_dispatch:
+​jobs:
+verify:
+runs-on: ubuntu-latest
+steps:
+- uses: actions/checkout@v4
+- uses: actions/setup-node@v4
+with:
+node-version: "20"
+- name: Run unify script
+run: |
+sed -i 's/\r$//' scripts/unify-eduzan-2.sh
+chmod +x scripts/unify-eduzan-2.sh
+./scripts/unify-eduzan-2.sh
+- name: Install academy dependencies
+working-directory: academy
+run: npm install --no-audit --no-fund
+- name: Prisma validate and generate
+working-directory: academy
+run: |
+npx prisma validate
+npx prisma generate
+- name: TypeScript check
+working-directory: academy
+run: npm run typecheck
+- name: Next.js build
+working-directory: academy
+run: npm run build
